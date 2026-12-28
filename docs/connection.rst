@@ -47,6 +47,10 @@ HTTP
 - **verify** controls certificate verification in ``https`` protocol.
   Possible choices: ``true``/``false``. Default is ``true``.
 
+For HTTP inserts, use a column or bind parameter typed as
+``types.DateTime64(6)`` to preserve Python ``datetime`` microseconds.
+Untyped datetime parameters are formatted to whole seconds.
+
 Simple DSN example:
 
     .. code-block:: RST

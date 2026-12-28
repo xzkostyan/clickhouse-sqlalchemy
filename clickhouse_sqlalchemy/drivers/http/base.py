@@ -1,6 +1,9 @@
+from datetime import datetime
+
 import sqlalchemy as sa
 from sqlalchemy.util import asbool
 
+from ... import types
 from ..base import ClickHouseDialect, ClickHouseExecutionContextBase
 from . import connector
 
@@ -14,8 +17,20 @@ class ClickHouseExecutionContext(ClickHouseExecutionContextBase):
         pass
 
 
+class _DateTime64(types.DateTime64):
+    def bind_processor(self, dialect):
+        # The HTTP escaper otherwise formats all datetimes to whole seconds.
+        def process(value):
+            if isinstance(value, datetime):
+                return value.strftime('%Y-%m-%d %H:%M:%S.%f')
+            return value
+
+        return process
+
+
 class ClickHouseDialect_http(ClickHouseDialect):
     driver = 'http'
+    colspecs = {**ClickHouseDialect.colspecs, types.DateTime64: _DateTime64}
     execution_ctx_cls = ClickHouseExecutionContext
 
     supports_statement_cache = True
